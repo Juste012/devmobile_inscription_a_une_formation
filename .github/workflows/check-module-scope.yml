@@ -1,0 +1,67 @@
+﻿name: Vérification du périmètre des modules
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check-scope:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier les fichiers modifiés selon la branche
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.actor }}
+        run: |
+          echo "Branche source : $BRANCH_NAME | Auteur : $PR_AUTHOR"
+
+          # Le chef de projet (Juste012) est autorisé à modifier tous les fichiers pour l'intégration
+          if [ "$PR_AUTHOR" = "Juste012" ]; then
+            echo "Chef de projet détecté : accès complet autorisé."
+            exit 0
+          fi
+
+          CHANGED_FILES=$(git diff --name-only origin/main...HEAD)
+          echo "Fichiers modifiés :"
+          echo "$CHANGED_FILES"
+
+          case "$BRANCH_NAME" in
+            module-1-data)
+              ALLOWED_REGEX="^lib/(models|database)/"
+              ;;
+            module-2-formations)
+              ALLOWED_REGEX="^lib/screens/(formations_list_screen|formation_form_screen)\.dart$"
+              ;;
+            module-3-inscrits)
+              ALLOWED_REGEX="^lib/screens/(inscrits_list_screen|inscrit_form_screen)\.dart$"
+              ;;
+            module-4-metier-ui)
+              ALLOWED_REGEX="^(lib/(services|widgets)/|lib/main\.dart$)"
+              ;;
+            *)
+              echo "❌ Nom de branche non reconnu : '$BRANCH_NAME'."
+              echo "Utilisez : module-1-data, module-2-formations, module-3-inscrits ou module-4-metier-ui."
+              exit 1
+              ;;
+          esac
+
+          VIOLATIONS=0
+          for FILE in $CHANGED_FILES; do
+            if ! echo "$FILE" | grep -Eq "$ALLOWED_REGEX"; then
+              echo "❌ Fichier hors périmètre pour $BRANCH_NAME : $FILE"
+              VIOLATIONS=1
+            fi
+          done
+
+          if [ "$VIOLATIONS" -eq 1 ]; then
+            echo "⛔ Pull Request bloquée : retirez les modifications hors de votre module."
+            exit 1
+          fi
+
+          echo "✅ Tous les fichiers modifiés respectent le périmètre de $BRANCH_NAME."
