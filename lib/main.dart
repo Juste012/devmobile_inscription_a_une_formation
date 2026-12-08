@@ -1,122 +1,264 @@
 import 'package:flutter/material.dart';
 
+import 'widgets/common_widgets.dart';
+
 void main() {
-  runApp(const MyApp());
+  runApp(const InscriptionFormationApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class InscriptionFormationApp extends StatelessWidget {
+  const InscriptionFormationApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'Inscriptions Formation',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(Brightness.light),
+      darkTheme: buildAppTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
+      initialRoute: HomePage.routeName,
+      routes: {HomePage.routeName: (_) => const HomePage()},
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+/// Thème commun de l'application, construit sur la palette du projet.
+ThemeData buildAppTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        brightness: brightness,
+      ).copyWith(
+        primary: isDark ? AppColors.secondary : AppColors.primary,
+        secondary: AppColors.secondary,
+        error: AppColors.danger,
+      );
+  final border = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(GlassTokens.radiusMedium),
+    borderSide: BorderSide(color: AppColors.secondary.withValues(alpha: 0.45)),
+  );
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: isDark
+        ? const Color(0xFF0B1220)
+        : AppColors.background,
+    appBarTheme: AppBarTheme(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      centerTitle: true,
+      foregroundColor: isDark ? Colors.white : AppColors.primary,
+      titleTextStyle: TextStyle(
+        color: isDark ? Colors.white : AppColors.primary,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.2,
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(18)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: isDark ? 0.08 : 0.65),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: BorderSide(color: scheme.primary, width: 1.6),
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+  );
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+/// Coquille de navigation principale.
+///
+/// Les écrans des modules 2 et 3 remplaceront progressivement les
+/// emplacements ; l'onglet Démo présente le design system du module 4.
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  static const String routeName = '/';
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _index = 0;
+
+  static const List<NavigationDestination> _destinations = [
+    NavigationDestination(
+      icon: Icon(Icons.school_outlined),
+      selectedIcon: Icon(Icons.school),
+      label: 'Formations',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.people_outline),
+      selectedIcon: Icon(Icons.people),
+      label: 'Inscrits',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.palette_outlined),
+      selectedIcon: Icon(Icons.palette),
+      label: 'Démo',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return AuroraBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        appBar: AppBar(title: const Text('Inscriptions Formation')),
+        body: SafeArea(
+          bottom: false,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: switch (_index) {
+              1 => const _InscritsTab(key: ValueKey(1)),
+              2 => const _DemoTab(key: ValueKey(2)),
+              _ => const _FormationsTab(key: ValueKey(0)),
+            },
+          ),
+        ),
+        bottomNavigationBar: GlassNavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (index) => setState(() => _index = index),
+          destinations: _destinations,
+        ),
+      ),
+    );
+  }
+}
+
+class _FormationsTab extends StatelessWidget {
+  const _FormationsTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+      children: const [
+        GlassEmptyState(
+          icon: Icons.school_outlined,
+          title: 'Gestion des formations',
+          message: 'Écran du module 2 (lib/screens/formations_list_screen.dart) à brancher ici.',
+        ),
+      ],
+    );
+  }
+}
+
+class _InscritsTab extends StatelessWidget {
+  const _InscritsTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+      children: const [
+        GlassEmptyState(
+          icon: Icons.people_outline,
+          title: 'Gestion des inscrits',
+          message: 'Écran du module 3 (lib/screens/inscrits_list_screen.dart) à brancher ici.',
+        ),
+      ],
+    );
+  }
+}
+
+class _DemoTab extends StatelessWidget {
+  const _DemoTab({super.key});
+
+  void _demoAction(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Démo : action à brancher sur un écran réel.'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+      children: [
+        const GlassSectionTitle('Badges de statut'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: const [
+            PlacesBadge(placesRestantes: 12),
+            PlacesBadge(placesRestantes: 2),
+            PlacesBadge(placesRestantes: 0),
+            PaiementBadge(aPaye: true),
+            PaiementBadge(aPaye: false),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const GlassSectionTitle('Résumé financier'),
+        const ResumeFinancierBanner(
+          intitule: 'Développement mobile Flutter',
+          placesTotales: 20,
+          placesRestantes: 7,
+          montantEncaisse: 325000,
+        ),
+        const GlassSectionTitle('Statistiques'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            Expanded(
+              child: GlassStatTile(
+                label: 'Formations',
+                value: '4',
+                icon: Icons.school_outlined,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: GlassStatTile(
+                label: 'Inscrits',
+                value: '37',
+                icon: Icons.people_outline,
+                accent: AppColors.secondary,
+              ),
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+        const GlassSectionTitle('Actions'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            GlassPillButton(
+              label: 'Nouvelle formation',
+              icon: Icons.add,
+              filled: true,
+              onPressed: () => _demoAction(context),
+            ),
+            GlassPillButton(
+              label: 'Filtrer',
+              icon: Icons.filter_list,
+              onPressed: () => _demoAction(context),
+            ),
+            GlassIconButton(
+              icon: Icons.refresh,
+              tooltip: 'Rafraîchir',
+              onPressed: () => _demoAction(context),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
