@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'screens/formations_list_screen.dart';
 import 'widgets/common_widgets.dart';
-import 'widgets/design_system_demo.dart';
 
 void main() {
   runApp(const InscriptionFormationApp());
@@ -23,7 +22,6 @@ class InscriptionFormationApp extends StatelessWidget {
       initialRoute: FormationsListScreen.routeName,
       routes: {
         FormationsListScreen.routeName: (_) => const FormationsListScreen(),
-        DesignSystemDemoPage.routeName: (_) => const DesignSystemDemoPage(),
       },
     );
   }

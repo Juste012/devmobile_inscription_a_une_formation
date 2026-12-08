@@ -4,7 +4,6 @@ import '../database/database_helper.dart';
 import '../models/formation.dart';
 import '../services/formation_business_service.dart';
 import '../widgets/common_widgets.dart';
-import '../widgets/design_system_demo.dart';
 import 'formation_form_screen.dart';
 import 'inscrits_list_screen.dart';
 
@@ -89,17 +88,7 @@ class _FormationsListScreenState extends State<FormationsListScreen> {
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
-      appBar: AppBar(
-        title: const Text('Formations'),
-        actions: [
-          IconButton(
-            tooltip: 'Composants du design',
-            onPressed: () =>
-                Navigator.of(context).pushNamed(DesignSystemDemoPage.routeName),
-            icon: const Icon(Icons.palette_outlined),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Formations')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         icon: const Icon(Icons.add),

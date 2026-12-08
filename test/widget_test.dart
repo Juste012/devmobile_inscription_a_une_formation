@@ -1,4 +1,5 @@
 import 'package:devmobile_inscription_a_une_formation/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,17 +15,23 @@ void main() {
     expect(find.text('Base de données indisponible'), findsOneWidget);
   });
 
-  testWidgets('la page de démonstration présente les composants du module 4', (
-    tester,
-  ) async {
+  testWidgets('le formulaire de formation valide les champs', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(const InscriptionFormationApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Composants du design'));
+    await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
+    expect(find.text('Nouvelle formation'), findsOneWidget);
 
-    expect(find.text('Badges de statut (exemple)'), findsOneWidget);
-    expect(find.text('Complet'), findsOneWidget);
-    expect(find.text('Impayé'), findsOneWidget);
+    await tester.tap(find.text('Ajouter'));
+    await tester.pumpAndSettle();
+    expect(find.text("L'intitulé est obligatoire."), findsOneWidget);
+    expect(find.text('Choisis une date de début.'), findsOneWidget);
+    expect(find.text('Prix numérique positif requis.'), findsOneWidget);
+    expect(find.text('Nombre de places entier > 0 requis.'), findsOneWidget);
   });
 }
