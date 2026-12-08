@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# coding-stuff quality gate.
+#   staged scope (default): what is about to be committed.
+#   full scope (QUALITY_GATE_SCOPE=full): every tracked file. Used by pre-push and CI.
+set -uo pipefail
+
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$(git rev-parse --show-toplevel)" || exit 2
+
+SCOPE="${QUALITY_GATE_SCOPE:-staged}"
+case "$SCOPE" in staged | full) ;; *) echo "[gate] Unknown scope '$SCOPE' (use staged or full)." >&2; exit 2 ;; esac
+export QUALITY_GATE_SCOPE="$SCOPE"
+
+die() { echo "[gate] BLOCKED: $*" >&2; exit 1; }
+
+TMP="$(mktemp)" || exit 2
+LIST="$(mktemp)" || exit 2
+trap 'rm -f "$TMP" "$LIST"' EXIT
+
+if [ "$SCOPE" = full ]; then
+  git ls-files -z >"$LIST" || die "cannot list files."
+else
+  git diff --cached --name-only -z --diff-filter=ACMR >"$LIST" || die "cannot list staged files."
+fi
+
+# 1. Secrets, real .env files, merge conflict markers.
+SECRET_RE='-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50,}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[0-9A-Za-z-]{10,}|(^|[^A-Za-z0-9_-])sk-((proj|ant|svcacct)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})'
+FOUND=0
+while IFS= read -r -d '' f; do
+  case "${f##*/}" in
+    .env.example | .env.sample | .env.template) ;;
+    .env | .env.*) echo "[gate] Real environment file: $f" >&2; FOUND=1 ;;
+  esac
+  [ -d "$f" ] && continue # submodule
+  git show ":$f" >"$TMP" 2>/dev/null || die "cannot read '$f' from the index."
+  hits="$(grep -aEn -e "$SECRET_RE" "$TMP" | awk -F: 'NR <= 5 { printf "%s ", $1 }'; exit "${PIPESTATUS[0]}")"
+  case $? in
+    0) echo "[gate] Possible secret in $f (line(s): $hits)" >&2; FOUND=1 ;;
+    1) ;;
+    *) die "the secret scan itself failed on '$f'. Nothing is accepted unscanned." ;;
+  esac
+  if grep -aEq '^(<<<<<<< |>>>>>>> )' "$TMP"; then
+    echo "[gate] Merge conflict markers in $f" >&2
+    FOUND=1
+  fi
+done <"$LIST"
+[ "$FOUND" = 0 ] || die "remove the secret, .env file or conflict markers. A committed secret must also be revoked."
+
+if [ "$SCOPE" = staged ]; then
+  if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --redact || die "gitleaks found a secret."
+  fi
+
+  # 2. No new lint or type-check suppressions (added lines only).
+  added="$(git diff --cached -U0 --diff-filter=ACMR -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.py' '*.go' | grep -E '^\+' | grep -vE '^\+\+\+ ' || true)"
+  if grep -Eq 'eslint-disable|@ts-ignore|@ts-nocheck|@ts-expect-error|#[[:space:]]*noqa|#[[:space:]]*type:[[:space:]]*ignore|//[[:space:]]*nolint' <<<"$added"; then
+    die "new lint or type-check suppression comment. Fix the cause instead."
+  fi
+
+  # 3. Guardrail files: adding them is fine, changing or deleting them needs approval.
+  protected="$(git diff --cached --name-only --no-renames --diff-filter=MDT | grep -E '^(\.githooks/|\.gouvernance/|\.GCC/PROTOCOL\.md$|eslint\.config\.[cm]?js$|\.dependency-cruiser\.cjs$|knip\.json$|tsconfig\.json$)' || true)"
+  if [ -n "$protected" ] && [ "${ALLOW_CONFIG_EDIT:-0}" != 1 ]; then
+    printf '%s\n' "$protected" >&2
+    die "protected file changed. With the maintainer's approval: ALLOW_CONFIG_EDIT=1 git commit"
+  fi
+fi
+
+# 4. Format, lint, static analysis.
+bash "$HOOK_DIR/_common/lang-checks.sh" || die "a format or lint check failed (see above)."
+
+echo "[gate] Passed ($SCOPE scope)."
