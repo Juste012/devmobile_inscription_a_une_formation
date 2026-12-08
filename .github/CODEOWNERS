@@ -10,8 +10,8 @@
 /lib/screens/formation_form_screen.dart @Juste012
 
 # Module 3 : Gestion des inscrits (en attente du pseudo GitHub du membre 3)
-/lib/screens/inscrits_list_screen.dart @Juste012
-/lib/screens/inscrit_form_screen.dart @Juste012
+/lib/screens/inscrits_list_screen.dart @Sophia-car225 @Juste012
+/lib/screens/inscrit_form_screen.dart @Sophia-car225 @Juste012
 
 # Module 4 : Logique métier, Widgets communs & Navigation principale
 /lib/services/ @leandre755 @Juste012
