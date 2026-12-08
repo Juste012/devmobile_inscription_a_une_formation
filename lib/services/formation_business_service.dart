@@ -93,6 +93,18 @@ class FormationBusinessService {
     );
   }
 
+  /// Statistiques de toutes les formations, dans l'ordre de la base.
+  Future<List<FormationStats>> allFormationStats() async {
+    final formations = await _database.getAllFormations();
+    final stats = <FormationStats>[];
+    for (final formation in formations) {
+      final id = formation.idFormation;
+      if (id == null) continue;
+      stats.add(await statsForFormation(id));
+    }
+    return stats;
+  }
+
   /// Nombre de places restantes pour une formation.
   Future<int> getPlacesRestantes(int idFormation) async {
     return (await statsForFormation(idFormation)).placesRestantes;

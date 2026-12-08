@@ -119,6 +119,39 @@ class _Halo extends StatelessWidget {
   }
 }
 
+/// Écran complet avec le fond « aurore » et une barre d'application en verre.
+///
+/// Sert de base commune aux écrans du module 4 et de l'assemblage : le fond
+/// translucide laisse voir les halos derrière les surfaces en verre.
+class GlassScaffold extends StatelessWidget {
+  const GlassScaffold({
+    super.key,
+    this.appBar,
+    required this.body,
+    this.floatingActionButton,
+    this.bottomNavigationBar,
+  });
+
+  final PreferredSizeWidget? appBar;
+  final Widget body;
+  final Widget? floatingActionButton;
+  final Widget? bottomNavigationBar;
+
+  @override
+  Widget build(BuildContext context) {
+    return AuroraBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        appBar: appBar,
+        body: body,
+        floatingActionButton: floatingActionButton,
+        bottomNavigationBar: bottomNavigationBar,
+      ),
+    );
+  }
+}
+
 /// Surface en verre dépoli : flou de l'arrière-plan, teinte translucide,
 /// bord lumineux et ombre douce.
 class GlassContainer extends StatelessWidget {
