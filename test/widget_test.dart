@@ -17,7 +17,7 @@ void main() {
 
       await tester.tap(find.text('Démo'));
       await tester.pumpAndSettle();
-      expect(find.text('Badges de statut'), findsOneWidget);
+      expect(find.text('Badges de statut (exemple)'), findsOneWidget);
       expect(find.text('Complet'), findsOneWidget);
     },
   );

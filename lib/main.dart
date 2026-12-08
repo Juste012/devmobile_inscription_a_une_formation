@@ -192,7 +192,14 @@ class _DemoTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
       children: [
-        const GlassSectionTitle('Badges de statut'),
+        const GlassContainer(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'Vitrine des composants partagés du module 4. '
+            'Les valeurs affichées sont des exemples, pas des données de la base.',
+          ),
+        ),
+        const GlassSectionTitle('Badges de statut (exemple)'),
         Wrap(
           spacing: 10,
           runSpacing: 10,
@@ -205,14 +212,14 @@ class _DemoTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const GlassSectionTitle('Résumé financier'),
+        const GlassSectionTitle('Résumé financier (exemple)'),
         const ResumeFinancierBanner(
           intitule: 'Développement mobile Flutter',
           placesTotales: 20,
           placesRestantes: 7,
           montantEncaisse: 325000,
         ),
-        const GlassSectionTitle('Statistiques'),
+        const GlassSectionTitle('Statistiques (exemple)'),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
@@ -234,7 +241,7 @@ class _DemoTab extends StatelessWidget {
             ),
           ],
         ),
-        const GlassSectionTitle('Actions'),
+        const GlassSectionTitle('Actions (exemple)'),
         Wrap(
           spacing: 10,
           runSpacing: 10,
