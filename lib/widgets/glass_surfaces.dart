@@ -50,40 +50,48 @@ class AuroraBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: base,
-            ),
-          ),
-        ),
-        Positioned(
-          top: -110,
-          left: -80,
-          child: _Halo(
-            color: AppColors.primary,
-            size: 320,
-            opacity: isDark ? 0.35 : 0.18,
-          ),
-        ),
-        Positioned(
-          top: 160,
-          right: -120,
-          child: _Halo(
-            color: AppColors.secondary,
-            size: 360,
-            opacity: isDark ? 0.30 : 0.28,
-          ),
-        ),
-        Positioned(
-          bottom: -140,
-          left: 40,
-          child: _Halo(
-            color: AppColors.secondary,
-            size: 340,
-            opacity: isDark ? 0.22 : 0.20,
+        // Fond statique isolé : le contenu qui défile ne le repeint plus.
+        RepaintBoundary(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: base,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: -110,
+                left: -80,
+                child: _Halo(
+                  color: AppColors.primary,
+                  size: 320,
+                  opacity: isDark ? 0.35 : 0.18,
+                ),
+              ),
+              Positioned(
+                top: 160,
+                right: -120,
+                child: _Halo(
+                  color: AppColors.secondary,
+                  size: 360,
+                  opacity: isDark ? 0.30 : 0.28,
+                ),
+              ),
+              Positioned(
+                bottom: -140,
+                left: 40,
+                child: _Halo(
+                  color: AppColors.secondary,
+                  size: 340,
+                  opacity: isDark ? 0.22 : 0.20,
+                ),
+              ),
+            ],
           ),
         ),
         child,
@@ -182,6 +190,25 @@ class GlassContainer extends StatelessWidget {
     final baseTint = tint ?? Colors.white;
     final radius = BorderRadius.circular(borderRadius);
 
+    final surface = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            baseTint.withValues(alpha: isDark ? 0.14 : 0.62),
+            baseTint.withValues(alpha: isDark ? 0.06 : 0.34),
+          ],
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: isDark ? 0.22 : 0.80),
+        ),
+      ),
+      child: child,
+    );
+
     return Container(
       width: width,
       height: height,
@@ -198,27 +225,14 @@ class GlassContainer extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  baseTint.withValues(alpha: isDark ? 0.14 : 0.62),
-                  baseTint.withValues(alpha: isDark ? 0.06 : 0.34),
-                ],
+        // Un flou nul signifie « verre plat » : on évite le BackdropFilter,
+        // très coûteux en rasterisation, dans les listes qui défilent.
+        child: blur <= 0
+            ? surface
+            : BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: surface,
               ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: isDark ? 0.22 : 0.80),
-              ),
-            ),
-            child: child,
-          ),
-        ),
       ),
     );
   }

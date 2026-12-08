@@ -216,6 +216,7 @@ class _InscritCard extends StatelessWidget {
         ? '?'
         : inscrit.nom.trim()[0].toUpperCase();
     return GlassContainer(
+      blur: 0,
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
       child: Row(
         children: [

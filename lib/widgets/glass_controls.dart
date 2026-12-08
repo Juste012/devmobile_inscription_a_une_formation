@@ -54,60 +54,6 @@ class GlassPillButton extends StatelessWidget {
   }
 }
 
-/// Bouton icône circulaire en verre.
-class GlassIconButton extends StatelessWidget {
-  const GlassIconButton({
-    super.key,
-    required this.icon,
-    required this.onPressed,
-    this.tooltip,
-  });
-
-  final IconData icon;
-  final VoidCallback? onPressed;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassContainer(
-      borderRadius: GlassTokens.radiusPill,
-      padding: EdgeInsets.zero,
-      child: IconButton(
-        onPressed: onPressed,
-        tooltip: tooltip,
-        icon: Icon(icon),
-      ),
-    );
-  }
-}
-
-/// Titre de section avec un éventuel widget à droite.
-class GlassSectionTitle extends StatelessWidget {
-  const GlassSectionTitle(this.text, {super.key, this.trailing});
-
-  final String text;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.2),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
-}
-
 /// État vide ou écran pas encore branché, honnêtement présenté.
 class GlassEmptyState extends StatelessWidget {
   const GlassEmptyState({
@@ -155,54 +101,6 @@ class GlassEmptyState extends StatelessWidget {
           ),
           if (action != null) ...[const SizedBox(height: 18), action!],
         ],
-      ),
-    );
-  }
-}
-
-/// Barre de navigation basse en verre.
-class GlassNavigationBar extends StatelessWidget {
-  const GlassNavigationBar({
-    super.key,
-    required this.selectedIndex,
-    required this.onDestinationSelected,
-    required this.destinations,
-  });
-
-  final int selectedIndex;
-  final ValueChanged<int> onDestinationSelected;
-  final List<NavigationDestination> destinations;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: GlassContainer(
-          borderRadius: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: NavigationBarTheme(
-            data: NavigationBarThemeData(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              indicatorColor: scheme.primary.withValues(alpha: 0.16),
-              labelTextStyle: WidgetStatePropertyAll(
-                Theme.of(context).textTheme.labelSmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-            child: NavigationBar(
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onDestinationSelected,
-              destinations: destinations,
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            ),
-          ),
-        ),
       ),
     );
   }

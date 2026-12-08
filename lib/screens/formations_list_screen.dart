@@ -25,7 +25,9 @@ class _FormationsListScreenState extends State<FormationsListScreen> {
   late Future<List<FormationStats>> _stats = _service.allFormationStats();
 
   void _reload() {
-    setState(() => _stats = _service.allFormationStats());
+    setState(() {
+      _stats = _service.allFormationStats();
+    });
   }
 
   Future<void> _openForm({Formation? formation}) async {
@@ -169,6 +171,7 @@ class _FormationCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: GlassContainer(
+        blur: 0,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
