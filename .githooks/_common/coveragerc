@@ -1,0 +1,15 @@
+# Used when the project has no coverage configuration of its own.
+[run]
+branch = True
+omit =
+    tests/*
+    */tests/*
+    test_*.py
+    */test_*.py
+    *_test.py
+    conftest.py
+    */conftest.py
+    setup.py
+    .venv/*
+    .github/*
+    .githooks/*

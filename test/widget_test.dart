@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:devmobile_inscription_a_une_formation/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:devmobile_inscription_a_une_formation/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('la liste des formations reste utilisable sans base locale', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const InscriptionFormationApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Formations'), findsOneWidget);
+    // sqflite n'existe pas dans les tests : l'écran doit afficher une erreur
+    // claire au lieu de planter.
+    expect(find.text('Base de données indisponible'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('le formulaire de formation valide les champs', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(const InscriptionFormationApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Nouvelle formation'), findsOneWidget);
+
+    await tester.tap(find.text('Ajouter'));
+    await tester.pumpAndSettle();
+    expect(find.text("L'intitulé est obligatoire."), findsOneWidget);
+    expect(find.text('Choisis une date de début.'), findsOneWidget);
+    expect(find.text('Prix numérique positif requis.'), findsOneWidget);
+    expect(find.text('Nombre de places entier > 0 requis.'), findsOneWidget);
   });
 }

@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# --- coding-stuff: security and agent rules ---
+.claude/*
+!.claude/agents/
+.agents/*
+!.agents/agents/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.GCC/

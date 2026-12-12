@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Whole-repository gate before anything leaves the machine.
+set -uo pipefail
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "[pre-push] 1/2 tests and coverage"
+bash "$HOOK_DIR/_common/run-tests.sh" || { echo "[pre-push] Push cancelled: tests or coverage failed." >&2; exit 1; }
+
+echo "[pre-push] 2/2 full quality gate"
+QUALITY_GATE_SCOPE=full bash "$HOOK_DIR/pre-commit" || { echo "[pre-push] Push cancelled: quality gate failed." >&2; exit 1; }
