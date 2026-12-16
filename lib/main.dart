@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/formations_list_screen.dart';
 import 'widgets/common_widgets.dart';

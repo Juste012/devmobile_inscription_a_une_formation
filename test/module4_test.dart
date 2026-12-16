@@ -1,7 +1,7 @@
 import 'package:devmobile_inscription_a_une_formation/models/formation.dart';
 import 'package:devmobile_inscription_a_une_formation/services/formation_business_service.dart';
 import 'package:devmobile_inscription_a_une_formation/widgets/common_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Formation _formation({int places = 10, double prix = 25000}) {

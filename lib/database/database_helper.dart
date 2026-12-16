@@ -16,6 +16,12 @@ class DatabaseHelper {
   static const String _databaseName = 'inscriptions_formation.db';
   static const int _databaseVersion = 1;
 
+  /// Surcharge du nom de fichier, réservée aux tests.
+  ///
+  /// Jamais définie par l'application : elle permet aux tests d'intégration
+  /// d'utiliser une base jetable au lieu des données réelles de l'utilisateur.
+  static String? databaseNameOverride;
+
   static const String _formationTable = 'formation';
   static const String _inscritTable = 'inscrit';
 
@@ -30,7 +36,7 @@ class DatabaseHelper {
 
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, _databaseName);
+    final path = join(dbPath, databaseNameOverride ?? _databaseName);
 
     return openDatabase(
       path,

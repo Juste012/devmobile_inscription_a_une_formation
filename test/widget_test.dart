@@ -1,5 +1,5 @@
 import 'package:devmobile_inscription_a_une_formation/main.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
